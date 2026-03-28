@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/assets/fonts/PlayfairDisplay.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/assets/fonts/DMSans.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --radius: 0.25rem;
+
+    /* Vintage Garden — warm cream + deep forest green + dusty rose + terracotta */
+    --background: 0.968 0.012 82;
+    --foreground: 0.20 0.04 55;
+
+    --card: 0.978 0.008 82;
+    --card-foreground: 0.20 0.04 55;
+
+    --popover: 0.978 0.008 82;
+    --popover-foreground: 0.20 0.04 55;
+
+    /* Deep sage/forest green primary */
+    --primary: 0.40 0.10 152;
+    --primary-foreground: 0.97 0.006 82;
+
+    /* Dusty blush secondary */
+    --secondary: 0.91 0.035 15;
+    --secondary-foreground: 0.20 0.04 55;
+
+    --muted: 0.935 0.015 80;
+    --muted-foreground: 0.50 0.035 60;
+
+    /* Terracotta accent */
+    --accent: 0.60 0.12 42;
+    --accent-foreground: 0.97 0.006 82;
+
+    --destructive: 0.577 0.245 27;
+    --destructive-foreground: 0.985 0 0;
+
+    --border: 0.88 0.020 78;
+    --input: 0.88 0.020 78;
+    --ring: 0.40 0.10 152;
+
+    --chart-1: 0.60 0.12 42;
+    --chart-2: 0.40 0.10 152;
+    --chart-3: 0.68 0.08 15;
+    --chart-4: 0.828 0.189 84;
+    --chart-5: 0.769 0.188 70;
+
+    --sidebar: 0.955 0.016 82;
+    --sidebar-foreground: 0.20 0.04 55;
+    --sidebar-primary: 0.40 0.10 152;
+    --sidebar-primary-foreground: 0.97 0.006 82;
+    --sidebar-accent: 0.91 0.035 15;
+    --sidebar-accent-foreground: 0.20 0.04 55;
+    --sidebar-border: 0.88 0.020 78;
+    --sidebar-ring: 0.40 0.10 152;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'DM Sans', 'General Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Playfair Display', Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+
+  /* Consistent focus-visible ring using brand color */
+  :focus-visible {
+    outline: 2px solid oklch(var(--ring));
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Nav link with slide-in underline */
+  .nav-link {
+    @apply relative text-sm text-muted-foreground transition-colors duration-200;
+  }
+  .nav-link::after {
+    content: '';
+    @apply absolute bottom-[-2px] left-0 h-px bg-foreground;
+    width: 0;
+    transition: width 0.25s ease;
+  }
+  .nav-link:hover {
+    @apply text-foreground;
+  }
+  .nav-link:hover::after {
+    width: 100%;
+  }
+
+  /* Product card premium hover */
+  .product-card-hover {
+    @apply relative overflow-hidden;
+  }
+  .product-card-hover .quick-view {
+    @apply absolute inset-0 flex items-end justify-center pb-4 opacity-0 transition-opacity duration-300;
+    background: linear-gradient(to top, oklch(0.20 0.04 55 / 0.55) 0%, transparent 60%);
+  }
+  .product-card-hover:hover .quick-view {
+    @apply opacity-100;
+  }
+
+  /* Announcement bar marquee */
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee-track {
+    animation: marquee 28s linear infinite;
+    display: flex;
+    width: max-content;
+  }
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  /* Hero grain overlay — subtle atmospheric texture */
+  .hero-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    mix-blend-mode: overlay;
+  }
+
+  /* Scrollbar hide utility */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
