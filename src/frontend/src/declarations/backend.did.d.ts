@@ -10,141 +10,98 @@ import type { ActorMethod } from '@icp-sdk/core/agent';
 import type { IDL } from '@icp-sdk/core/candid';
 import type { Principal } from '@icp-sdk/core/principal';
 
-export interface CartItem {
-  'color' : string,
-  'size' : string,
-  'productId' : string,
-  'quantity' : bigint,
+export interface Comment {
+  'id' : CommentId,
+  'upvotes' : bigint,
+  'deleted' : boolean,
+  'content' : string,
+  'parentCommentId' : [] | [CommentId],
+  'createdAt' : Timestamp,
+  'author' : UserId,
+  'downvotes' : bigint,
+  'threadId' : ThreadId,
 }
-export type ExternalBlob = Uint8Array;
-export interface Order {
-  'id' : string,
-  'status' : OrderStatus,
-  'total' : bigint,
-  'user' : Principal,
-  'timestamp' : Time,
-  'items' : Array<CartItem>,
-}
-export type OrderStatus = { 'shipped' : null } |
-  { 'cancelled' : null } |
-  { 'pending' : null } |
-  { 'delivered' : null } |
-  { 'processing' : null };
-export interface Product {
-  'id' : string,
-  'stockQuantity' : bigint,
+export type CommentId = bigint;
+export interface Community {
+  'id' : CommunityId,
+  'creator' : UserId,
+  'members' : Array<UserId>,
   'name' : string,
+  'createdAt' : Timestamp,
   'description' : string,
-  'sizes' : Array<string>,
-  'category' : ProductCategory,
-  'image' : ExternalBlob,
-  'colors' : Array<string>,
-  'price' : bigint,
+  'moderators' : Array<UserId>,
 }
-export type ProductCategory = { 'accessories' : null } |
-  { 'kids' : null } |
-  { 'mens' : null } |
-  { 'womens' : null };
-export interface Review {
-  'user' : Principal,
-  'productId' : string,
-  'comment' : string,
-  'rating' : bigint,
+export type CommunityId = bigint;
+export type PostType = { 'link' : null } |
+  { 'text' : null } |
+  { 'image' : null };
+export type Result = { 'ok' : null } |
+  { 'err' : string };
+export type Result_1 = { 'ok' : ThreadId } |
+  { 'err' : string };
+export type Result_2 = { 'ok' : CommunityId } |
+  { 'err' : string };
+export type Result_3 = { 'ok' : CommentId } |
+  { 'err' : string };
+export interface Thread {
+  'id' : ThreadId,
+  'upvotes' : bigint,
+  'postType' : PostType,
+  'title' : string,
+  'deleted' : boolean,
+  'communityId' : CommunityId,
+  'linkUrl' : [] | [string],
+  'createdAt' : Timestamp,
+  'author' : UserId,
+  'imageKey' : [] | [string],
+  'commentCount' : bigint,
+  'downvotes' : bigint,
+  'textContent' : [] | [string],
 }
-export interface ShoppingItem {
-  'productName' : string,
-  'currency' : string,
-  'quantity' : bigint,
-  'priceInCents' : bigint,
-  'productDescription' : string,
-}
-export interface StripeConfiguration {
-  'allowedCountries' : Array<string>,
-  'secretKey' : string,
-}
-export type StripeSessionStatus = {
-    'completed' : { 'userPrincipal' : [] | [string], 'response' : string }
-  } |
-  { 'failed' : { 'error' : string } };
-export type Time = bigint;
-export interface TransformationInput {
-  'context' : Uint8Array,
-  'response' : http_request_result,
-}
-export interface TransformationOutput {
-  'status' : bigint,
-  'body' : Uint8Array,
-  'headers' : Array<http_header>,
-}
-export interface UserProfile { 'name' : string, 'shippingAddress' : string }
-export type UserRole = { 'admin' : null } |
-  { 'user' : null } |
-  { 'guest' : null };
-export interface _CaffeineStorageCreateCertificateResult {
-  'method' : string,
-  'blob_hash' : string,
-}
-export interface _CaffeineStorageRefillInformation {
-  'proposed_top_up_amount' : [] | [bigint],
-}
-export interface _CaffeineStorageRefillResult {
-  'success' : [] | [boolean],
-  'topped_up_amount' : [] | [bigint],
-}
-export interface http_header { 'value' : string, 'name' : string }
-export interface http_request_result {
-  'status' : bigint,
-  'body' : Uint8Array,
-  'headers' : Array<http_header>,
+export type ThreadId = bigint;
+export type Timestamp = bigint;
+export type UserId = Principal;
+export interface UserProfilePublic {
+  'username' : string,
+  'commentKarma' : bigint,
+  'userId' : UserId,
+  'joinedAt' : Timestamp,
+  'postKarma' : bigint,
 }
 export interface _SERVICE {
-  '_caffeineStorageBlobIsLive' : ActorMethod<[Uint8Array], boolean>,
-  '_caffeineStorageBlobsToDelete' : ActorMethod<[], Array<Uint8Array>>,
-  '_caffeineStorageConfirmBlobDeletion' : ActorMethod<
-    [Array<Uint8Array>],
-    undefined
+  'createComment' : ActorMethod<[ThreadId, [] | [CommentId], string], Result_3>,
+  'createCommunity' : ActorMethod<[string, string], Result_2>,
+  'createThread' : ActorMethod<
+    [
+      CommunityId,
+      string,
+      PostType,
+      [] | [string],
+      [] | [string],
+      [] | [string],
+    ],
+    Result_1
   >,
-  '_caffeineStorageCreateCertificate' : ActorMethod<
-    [string],
-    _CaffeineStorageCreateCertificateResult
-  >,
-  '_caffeineStorageRefillCashier' : ActorMethod<
-    [[] | [_CaffeineStorageRefillInformation]],
-    _CaffeineStorageRefillResult
-  >,
-  '_caffeineStorageUpdateGatewayPrincipals' : ActorMethod<[], undefined>,
-  '_initializeAccessControlWithSecret' : ActorMethod<[string], undefined>,
-  'addProduct' : ActorMethod<[Product], undefined>,
-  'addReview' : ActorMethod<[string, Review], undefined>,
-  'addToCart' : ActorMethod<[CartItem], undefined>,
-  'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
-  'clearCart' : ActorMethod<[], undefined>,
-  'createCheckoutSession' : ActorMethod<
-    [Array<ShoppingItem>, string, string],
-    string
-  >,
-  'deleteProduct' : ActorMethod<[string], undefined>,
-  'filterByCategory' : ActorMethod<[ProductCategory], Array<Product>>,
-  'filterByPriceRange' : ActorMethod<[bigint, bigint], Array<Product>>,
-  'getCallerUserProfile' : ActorMethod<[], [] | [UserProfile]>,
-  'getCallerUserRole' : ActorMethod<[], UserRole>,
-  'getCart' : ActorMethod<[], Array<CartItem>>,
-  'getOrders' : ActorMethod<[], Array<Order>>,
-  'getProduct' : ActorMethod<[string], [] | [Product]>,
-  'getReviews' : ActorMethod<[string], Array<Review>>,
-  'getStripeSessionStatus' : ActorMethod<[string], StripeSessionStatus>,
-  'getUserProfile' : ActorMethod<[Principal], [] | [UserProfile]>,
-  'isCallerAdmin' : ActorMethod<[], boolean>,
-  'isStripeConfigured' : ActorMethod<[], boolean>,
-  'listProducts' : ActorMethod<[], Array<Product>>,
-  'placeOrder' : ActorMethod<[bigint], string>,
-  'removeFromCart' : ActorMethod<[string], undefined>,
-  'saveCallerUserProfile' : ActorMethod<[UserProfile], undefined>,
-  'searchProducts' : ActorMethod<[string], Array<Product>>,
-  'setStripeConfiguration' : ActorMethod<[StripeConfiguration], undefined>,
-  'transform' : ActorMethod<[TransformationInput], TransformationOutput>,
-  'updateOrderStatus' : ActorMethod<[string, OrderStatus], undefined>,
-  'updateProduct' : ActorMethod<[Product], undefined>,
+  'deleteComment' : ActorMethod<[CommentId], Result>,
+  'deleteThread' : ActorMethod<[ThreadId], Result>,
+  'getCommunity' : ActorMethod<[CommunityId], [] | [Community]>,
+  'getHomeThreads' : ActorMethod<[], Array<Thread>>,
+  'getMyComments' : ActorMethod<[], Array<Comment>>,
+  'getMyCommunities' : ActorMethod<[], Array<Community>>,
+  'getMyProfile' : ActorMethod<[], [] | [UserProfilePublic]>,
+  'getMyThreads' : ActorMethod<[], Array<Thread>>,
+  'getThread' : ActorMethod<[ThreadId], [] | [Thread]>,
+  'getThreadComments' : ActorMethod<[ThreadId], Array<Comment>>,
+  'getUserProfile' : ActorMethod<[UserId], [] | [UserProfilePublic]>,
+  'joinCommunity' : ActorMethod<[CommunityId], Result>,
+  'leaveCommunity' : ActorMethod<[CommunityId], Result>,
+  'listAllThreads' : ActorMethod<[], Array<Thread>>,
+  'listCommunities' : ActorMethod<[], Array<Community>>,
+  'listThreadsByCommunity' : ActorMethod<[CommunityId], Array<Thread>>,
+  'searchCommunities' : ActorMethod<[string], Array<Community>>,
+  'setUsername' : ActorMethod<[string], Result>,
+  'voteComment' : ActorMethod<[CommentId, boolean], Result>,
+  'voteThread' : ActorMethod<[ThreadId, boolean], Result>,
 }
 export declare const idlService: IDL.ServiceClass;
 export declare const idlInitArgs: IDL.Type[];

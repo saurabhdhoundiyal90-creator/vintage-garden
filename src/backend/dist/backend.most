@@ -1,0 +1,180 @@
+// Version: 3.0.0
+type CommentId__821569710 = Nat;
+type Comment__366585229 =
+  {
+    author : UserId__158757552;
+    content : Text;
+    createdAt : Timestamp__301639476;
+    deleted : Bool;
+    downvotes : Nat;
+    id : CommentId__821569710;
+    parentCommentId : ?CommentId__821569710;
+    threadId : ThreadId__466049231;
+    upvotes : Nat
+  };
+type CommunityId__893500806 = Nat;
+type Community__1060982482 =
+  {
+    createdAt : Timestamp__301639476;
+    creator : UserId__158757552;
+    description : Text;
+    id : CommunityId__893500806;
+    members : [UserId__158757552];
+    moderators : [UserId__158757552];
+    name : Text
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type Int__270357528 = Int__616954475;
+type Int__616954475 = Int;
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type OldAccessControlState__841599830 =
+  {
+    var adminAssigned : Bool;
+    userRoles : OldMap__30246564<Principal, OldUserRole__889293160>
+  };
+type OldCartItem__287857270 =
+  {color : Text; productId : Text; quantity : Nat; size : Text};
+type OldData_List__187332294<T> = {var count : Nat; elements : [var ?T]};
+type OldData_Pair__724844257<K, V> = {var count : Nat; kvs : [var ?(K, V)]};
+type OldInternalL__611299481<T> =
+  {
+    children : [var ?OldNodeL__272099129<T>];
+    data : OldData_List__187332294<T>
+  };
+type OldInternal__924628788<K, V> =
+  {
+    children : [var ?OldNode__460320417<K, V>];
+    data : OldData_Pair__724844257<K, V>
+  };
+type OldLeafL__492200911<T> = {data : OldData_List__187332294<T>};
+type OldLeaf__30383961<K, V> = {data : OldData_Pair__724844257<K, V>};
+type OldList__955980737<T> =
+  {var blockIndex : Nat; var blocks : [var [var ?T]]; var elementIndex : Nat};
+type OldMap__30246564<K, V> =
+  {var root : OldNode__460320417<K, V>; var size : Nat};
+type OldNodeL__272099129<T> =
+  {#internal : OldInternalL__611299481<T>; #leaf : OldLeafL__492200911<T>};
+type OldNode__460320417<K, V> =
+  {#internal : OldInternal__924628788<K, V>; #leaf : OldLeaf__30383961<K, V>};
+type OldOrderStatus__13175761 =
+  {#cancelled; #delivered; #pending; #processing; #shipped};
+type OldOrder__235915581 =
+  {
+    id : Text;
+    items : [OldCartItem__287857270];
+    status : OldOrderStatus__13175761;
+    timestamp : Int;
+    total : Nat;
+    user : Principal
+  };
+type OldProductCategory__304516802 = {#accessories; #kids; #mens; #womens};
+type OldProduct__278484740 =
+  {
+    category : OldProductCategory__304516802;
+    colors : [Text];
+    description : Text;
+    id : Text;
+    image : Blob;
+    name : Text;
+    price : Nat;
+    sizes : [Text];
+    stockQuantity : Nat
+  };
+type OldReview__1036017002 =
+  {comment : Text; productId : Text; rating : Nat; user : Principal};
+type OldSet__549608824<T> =
+  {var root : OldNodeL__272099129<T>; var size : Nat};
+type OldStripeConfig__424866581 =
+  {allowedCountries : [Text]; secretKey : Text};
+type OldUserProfile__416069324 = {name : Text; shippingAddress : Text};
+type OldUserRole__889293160 = {#admin; #guest; #user};
+type PostType__565806451 = {#image; #link; #text};
+type ThreadId__466049231 = Nat;
+type Thread__976374214 =
+  {
+    author : UserId__158757552;
+    commentCount : Nat;
+    communityId : CommunityId__893500806;
+    createdAt : Timestamp__301639476;
+    deleted : Bool;
+    downvotes : Nat;
+    id : ThreadId__466049231;
+    imageKey : ?Text;
+    linkUrl : ?Text;
+    postType : PostType__565806451;
+    textContent : ?Text;
+    title : Text;
+    upvotes : Nat
+  };
+type Time__796480547 = Int__270357528;
+type Time__900049286 = Time__796480547;
+type Timestamp__301639476 = Time__900049286;
+type UserId__158757552 = Principal;
+type UserProfile__403348412 =
+  {
+    var commentKarma : Int;
+    joinedAt : Timestamp__301639476;
+    var postKarma : Int;
+    userId : UserId__158757552;
+    var username : Text
+  };
+actor ({
+  in accessControlState : OldAccessControlState__841599830;
+  in carts :
+    OldMap__30246564<Principal, OldList__955980737<OldCartItem__287857270>>;
+  in orders : OldMap__30246564<Text, OldOrder__235915581>;
+  in products : OldMap__30246564<Text, OldProduct__278484740>;
+  in reviews :
+    OldMap__30246564<Text, OldSet__549608824<OldReview__1036017002>>;
+  in var stripeConfig : ?OldStripeConfig__424866581;
+  in userProfiles : OldMap__30246564<Principal, OldUserProfile__416069324>
+}, {
+  stable commentVotes :
+    {
+      var root :
+        Node__46230540<CommentId__821569710,
+                        Map__605269027<UserId__158757552, Bool>>;
+      var size : Nat__490723111
+    };
+  stable comments :
+    {
+      var root : Node__46230540<CommentId__821569710, Comment__366585229>;
+      var size : Nat__490723111
+    };
+  stable communities :
+    {
+      var root : Node__46230540<CommunityId__893500806, Community__1060982482>;
+      var size : Nat__490723111
+    };
+  stable nextCommentId : {var val : Nat};
+  stable nextCommunityId : {var val : Nat};
+  stable nextThreadId : {var val : Nat};
+  stable profiles :
+    {
+      var root : Node__46230540<UserId__158757552, UserProfile__403348412>;
+      var size : Nat__490723111
+    };
+  stable threadVotes :
+    {
+      var root :
+        Node__46230540<ThreadId__466049231,
+                        Map__605269027<UserId__158757552, Bool>>;
+      var size : Nat__490723111
+    };
+  stable threads :
+    {
+      var root : Node__46230540<ThreadId__466049231, Thread__976374214>;
+      var size : Nat__490723111
+    }
+}) ;

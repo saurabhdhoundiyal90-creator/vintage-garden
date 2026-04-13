@@ -1,0 +1,26 @@
+{
+  "overview": "NexaThread is a Reddit-style community platform where users can create communities, post text/link/image content, vote on posts and comments, and build karma. Features nested comments, community feeds, user profiles, and dark mode UI.",
+  "features": [
+    "Create and join communities (subreddits)",
+    "Post text, links, and images",
+    "Upvote/downvote posts and comments",
+    "Nested threaded comments",
+    "User profiles with karma tracking",
+    "Home feed from joined communities",
+    "Explore all communities and posts",
+    "Dark mode Reddit-inspired design",
+    "Internet Identity authentication"
+  ],
+  "category": "social",
+  "tags": [
+    "reddit",
+    "community",
+    "social",
+    "forum",
+    "posts",
+    "voting",
+    "comments",
+    "karma"
+  ],
+  "last_updated": "2026-04-08T22:11:52.968Z"
+}

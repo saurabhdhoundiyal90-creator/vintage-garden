@@ -89,949 +89,664 @@ export class ExternalBlob {
         return this;
     }
 }
-export interface UserProfile {
-    name: string;
-    shippingAddress: string;
+export type CommunityId = bigint;
+export type Timestamp = bigint;
+export interface Thread {
+    id: ThreadId;
+    upvotes: bigint;
+    postType: PostType;
+    title: string;
+    deleted: boolean;
+    communityId: CommunityId;
+    linkUrl?: string;
+    createdAt: Timestamp;
+    author: UserId;
+    imageKey?: string;
+    commentCount: bigint;
+    downvotes: bigint;
+    textContent?: string;
 }
-export interface Product {
-    id: string;
-    stockQuantity: bigint;
-    name: string;
-    description: string;
-    sizes: Array<string>;
-    category: ProductCategory;
-    image: ExternalBlob;
-    colors: Array<string>;
-    price: bigint;
-}
-export interface TransformationOutput {
-    status: bigint;
-    body: Uint8Array;
-    headers: Array<http_header>;
-}
-export type Time = bigint;
-export interface _CaffeineStorageRefillInformation {
-    proposed_top_up_amount?: bigint;
-}
-export interface _CaffeineStorageCreateCertificateResult {
-    method: string;
-    blob_hash: string;
-}
-export interface Order {
-    id: string;
-    status: OrderStatus;
-    total: bigint;
-    user: Principal;
-    timestamp: Time;
-    items: Array<CartItem>;
-}
-export interface http_header {
-    value: string;
-    name: string;
-}
-export interface http_request_result {
-    status: bigint;
-    body: Uint8Array;
-    headers: Array<http_header>;
-}
-export interface ShoppingItem {
-    productName: string;
-    currency: string;
-    quantity: bigint;
-    priceInCents: bigint;
-    productDescription: string;
-}
-export interface TransformationInput {
-    context: Uint8Array;
-    response: http_request_result;
-}
-export type StripeSessionStatus = {
-    __kind__: "completed";
-    completed: {
-        userPrincipal?: string;
-        response: string;
-    };
+export type Result_2 = {
+    __kind__: "ok";
+    ok: CommunityId;
 } | {
-    __kind__: "failed";
-    failed: {
-        error: string;
-    };
+    __kind__: "err";
+    err: string;
 };
-export interface StripeConfiguration {
-    allowedCountries: Array<string>;
-    secretKey: string;
+export type CommentId = bigint;
+export interface Comment {
+    id: CommentId;
+    upvotes: bigint;
+    deleted: boolean;
+    content: string;
+    parentCommentId?: CommentId;
+    createdAt: Timestamp;
+    author: UserId;
+    downvotes: bigint;
+    threadId: ThreadId;
 }
-export interface CartItem {
-    color: string;
-    size: string;
-    productId: string;
-    quantity: bigint;
+export interface Community {
+    id: CommunityId;
+    creator: UserId;
+    members: Array<UserId>;
+    name: string;
+    createdAt: Timestamp;
+    description: string;
+    moderators: Array<UserId>;
 }
-export interface _CaffeineStorageRefillResult {
-    success?: boolean;
-    topped_up_amount?: bigint;
+export type Result_1 = {
+    __kind__: "ok";
+    ok: ThreadId;
+} | {
+    __kind__: "err";
+    err: string;
+};
+export interface UserProfilePublic {
+    username: string;
+    commentKarma: bigint;
+    userId: UserId;
+    joinedAt: Timestamp;
+    postKarma: bigint;
 }
-export interface Review {
-    user: Principal;
-    productId: string;
-    comment: string;
-    rating: bigint;
-}
-export enum OrderStatus {
-    shipped = "shipped",
-    cancelled = "cancelled",
-    pending = "pending",
-    delivered = "delivered",
-    processing = "processing"
-}
-export enum ProductCategory {
-    accessories = "accessories",
-    kids = "kids",
-    mens = "mens",
-    womens = "womens"
-}
-export enum UserRole {
-    admin = "admin",
-    user = "user",
-    guest = "guest"
+export type ThreadId = bigint;
+export type UserId = Principal;
+export type Result = {
+    __kind__: "ok";
+    ok: null;
+} | {
+    __kind__: "err";
+    err: string;
+};
+export type Result_3 = {
+    __kind__: "ok";
+    ok: CommentId;
+} | {
+    __kind__: "err";
+    err: string;
+};
+export enum PostType {
+    link = "link",
+    text = "text",
+    image = "image"
 }
 export interface backendInterface {
-    _caffeineStorageBlobIsLive(hash: Uint8Array): Promise<boolean>;
-    _caffeineStorageBlobsToDelete(): Promise<Array<Uint8Array>>;
-    _caffeineStorageConfirmBlobDeletion(blobs: Array<Uint8Array>): Promise<void>;
-    _caffeineStorageCreateCertificate(blobHash: string): Promise<_CaffeineStorageCreateCertificateResult>;
-    _caffeineStorageRefillCashier(refillInformation: _CaffeineStorageRefillInformation | null): Promise<_CaffeineStorageRefillResult>;
-    _caffeineStorageUpdateGatewayPrincipals(): Promise<void>;
-    _initializeAccessControlWithSecret(userSecret: string): Promise<void>;
-    addProduct(product: Product): Promise<void>;
-    addReview(productId: string, review: Review): Promise<void>;
-    addToCart(item: CartItem): Promise<void>;
-    assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
-    clearCart(): Promise<void>;
-    createCheckoutSession(items: Array<ShoppingItem>, successUrl: string, cancelUrl: string): Promise<string>;
-    deleteProduct(productId: string): Promise<void>;
-    filterByCategory(category: ProductCategory): Promise<Array<Product>>;
-    filterByPriceRange(minPrice: bigint, maxPrice: bigint): Promise<Array<Product>>;
-    getCallerUserProfile(): Promise<UserProfile | null>;
-    getCallerUserRole(): Promise<UserRole>;
-    getCart(): Promise<Array<CartItem>>;
-    getOrders(): Promise<Array<Order>>;
-    getProduct(productId: string): Promise<Product | null>;
-    getReviews(productId: string): Promise<Array<Review>>;
-    getStripeSessionStatus(sessionId: string): Promise<StripeSessionStatus>;
-    getUserProfile(user: Principal): Promise<UserProfile | null>;
-    isCallerAdmin(): Promise<boolean>;
-    isStripeConfigured(): Promise<boolean>;
-    listProducts(): Promise<Array<Product>>;
-    placeOrder(total: bigint): Promise<string>;
-    removeFromCart(productId: string): Promise<void>;
-    saveCallerUserProfile(profile: UserProfile): Promise<void>;
-    searchProducts(keyword: string): Promise<Array<Product>>;
-    setStripeConfiguration(config: StripeConfiguration): Promise<void>;
-    transform(input: TransformationInput): Promise<TransformationOutput>;
-    updateOrderStatus(orderId: string, status: OrderStatus): Promise<void>;
-    updateProduct(product: Product): Promise<void>;
+    createComment(threadId: ThreadId, parentCommentId: CommentId | null, content: string): Promise<Result_3>;
+    createCommunity(name: string, description: string): Promise<Result_2>;
+    createThread(communityId: CommunityId, title: string, postType: PostType, textContent: string | null, linkUrl: string | null, imageKey: string | null): Promise<Result_1>;
+    deleteComment(id: CommentId): Promise<Result>;
+    deleteThread(id: ThreadId): Promise<Result>;
+    getCommunity(id: CommunityId): Promise<Community | null>;
+    getHomeThreads(): Promise<Array<Thread>>;
+    getMyComments(): Promise<Array<Comment>>;
+    getMyCommunities(): Promise<Array<Community>>;
+    getMyProfile(): Promise<UserProfilePublic | null>;
+    getMyThreads(): Promise<Array<Thread>>;
+    getThread(id: ThreadId): Promise<Thread | null>;
+    getThreadComments(threadId: ThreadId): Promise<Array<Comment>>;
+    getUserProfile(userId: UserId): Promise<UserProfilePublic | null>;
+    joinCommunity(id: CommunityId): Promise<Result>;
+    leaveCommunity(id: CommunityId): Promise<Result>;
+    listAllThreads(): Promise<Array<Thread>>;
+    listCommunities(): Promise<Array<Community>>;
+    listThreadsByCommunity(communityId: CommunityId): Promise<Array<Thread>>;
+    searchCommunities(searchTerm: string): Promise<Array<Community>>;
+    setUsername(username: string): Promise<Result>;
+    voteComment(commentId: CommentId, isUpvote: boolean): Promise<Result>;
+    voteThread(threadId: ThreadId, isUpvote: boolean): Promise<Result>;
 }
-import type { CartItem as _CartItem, ExternalBlob as _ExternalBlob, Order as _Order, OrderStatus as _OrderStatus, Product as _Product, ProductCategory as _ProductCategory, StripeSessionStatus as _StripeSessionStatus, Time as _Time, UserProfile as _UserProfile, UserRole as _UserRole, _CaffeineStorageRefillInformation as __CaffeineStorageRefillInformation, _CaffeineStorageRefillResult as __CaffeineStorageRefillResult } from "./declarations/backend.did.d.ts";
+import type { Comment as _Comment, CommentId as _CommentId, Community as _Community, CommunityId as _CommunityId, PostType as _PostType, Result as _Result, Result_1 as _Result_1, Result_2 as _Result_2, Result_3 as _Result_3, Thread as _Thread, ThreadId as _ThreadId, Timestamp as _Timestamp, UserId as _UserId, UserProfilePublic as _UserProfilePublic } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
-    async _caffeineStorageBlobIsLive(arg0: Uint8Array): Promise<boolean> {
+    async createComment(arg0: ThreadId, arg1: CommentId | null, arg2: string): Promise<Result_3> {
         if (this.processError) {
             try {
-                const result = await this.actor._caffeineStorageBlobIsLive(arg0);
+                const result = await this.actor.createComment(arg0, to_candid_opt_n1(this._uploadFile, this._downloadFile, arg1), arg2);
+                return from_candid_Result_3_n2(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createComment(arg0, to_candid_opt_n1(this._uploadFile, this._downloadFile, arg1), arg2);
+            return from_candid_Result_3_n2(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async createCommunity(arg0: string, arg1: string): Promise<Result_2> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.createCommunity(arg0, arg1);
+                return from_candid_Result_2_n4(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createCommunity(arg0, arg1);
+            return from_candid_Result_2_n4(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async createThread(arg0: CommunityId, arg1: string, arg2: PostType, arg3: string | null, arg4: string | null, arg5: string | null): Promise<Result_1> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.createThread(arg0, arg1, to_candid_PostType_n6(this._uploadFile, this._downloadFile, arg2), to_candid_opt_n8(this._uploadFile, this._downloadFile, arg3), to_candid_opt_n8(this._uploadFile, this._downloadFile, arg4), to_candid_opt_n8(this._uploadFile, this._downloadFile, arg5));
+                return from_candid_Result_1_n9(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createThread(arg0, arg1, to_candid_PostType_n6(this._uploadFile, this._downloadFile, arg2), to_candid_opt_n8(this._uploadFile, this._downloadFile, arg3), to_candid_opt_n8(this._uploadFile, this._downloadFile, arg4), to_candid_opt_n8(this._uploadFile, this._downloadFile, arg5));
+            return from_candid_Result_1_n9(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async deleteComment(arg0: CommentId): Promise<Result> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.deleteComment(arg0);
+                return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.deleteComment(arg0);
+            return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async deleteThread(arg0: ThreadId): Promise<Result> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.deleteThread(arg0);
+                return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.deleteThread(arg0);
+            return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getCommunity(arg0: CommunityId): Promise<Community | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getCommunity(arg0);
+                return from_candid_opt_n13(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getCommunity(arg0);
+            return from_candid_opt_n13(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getHomeThreads(): Promise<Array<Thread>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getHomeThreads();
+                return from_candid_vec_n14(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getHomeThreads();
+            return from_candid_vec_n14(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getMyComments(): Promise<Array<Comment>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMyComments();
+                return from_candid_vec_n20(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMyComments();
+            return from_candid_vec_n20(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getMyCommunities(): Promise<Array<Community>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMyCommunities();
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor._caffeineStorageBlobIsLive(arg0);
+            const result = await this.actor.getMyCommunities();
             return result;
         }
     }
-    async _caffeineStorageBlobsToDelete(): Promise<Array<Uint8Array>> {
+    async getMyProfile(): Promise<UserProfilePublic | null> {
         if (this.processError) {
             try {
-                const result = await this.actor._caffeineStorageBlobsToDelete();
-                return result;
+                const result = await this.actor.getMyProfile();
+                return from_candid_opt_n24(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor._caffeineStorageBlobsToDelete();
-            return result;
+            const result = await this.actor.getMyProfile();
+            return from_candid_opt_n24(this._uploadFile, this._downloadFile, result);
         }
     }
-    async _caffeineStorageConfirmBlobDeletion(arg0: Array<Uint8Array>): Promise<void> {
+    async getMyThreads(): Promise<Array<Thread>> {
         if (this.processError) {
             try {
-                const result = await this.actor._caffeineStorageConfirmBlobDeletion(arg0);
-                return result;
+                const result = await this.actor.getMyThreads();
+                return from_candid_vec_n14(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor._caffeineStorageConfirmBlobDeletion(arg0);
-            return result;
+            const result = await this.actor.getMyThreads();
+            return from_candid_vec_n14(this._uploadFile, this._downloadFile, result);
         }
     }
-    async _caffeineStorageCreateCertificate(arg0: string): Promise<_CaffeineStorageCreateCertificateResult> {
+    async getThread(arg0: ThreadId): Promise<Thread | null> {
         if (this.processError) {
             try {
-                const result = await this.actor._caffeineStorageCreateCertificate(arg0);
-                return result;
+                const result = await this.actor.getThread(arg0);
+                return from_candid_opt_n25(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor._caffeineStorageCreateCertificate(arg0);
-            return result;
+            const result = await this.actor.getThread(arg0);
+            return from_candid_opt_n25(this._uploadFile, this._downloadFile, result);
         }
     }
-    async _caffeineStorageRefillCashier(arg0: _CaffeineStorageRefillInformation | null): Promise<_CaffeineStorageRefillResult> {
+    async getThreadComments(arg0: ThreadId): Promise<Array<Comment>> {
         if (this.processError) {
             try {
-                const result = await this.actor._caffeineStorageRefillCashier(to_candid_opt_n1(this._uploadFile, this._downloadFile, arg0));
-                return from_candid__CaffeineStorageRefillResult_n4(this._uploadFile, this._downloadFile, result);
+                const result = await this.actor.getThreadComments(arg0);
+                return from_candid_vec_n20(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor._caffeineStorageRefillCashier(to_candid_opt_n1(this._uploadFile, this._downloadFile, arg0));
-            return from_candid__CaffeineStorageRefillResult_n4(this._uploadFile, this._downloadFile, result);
+            const result = await this.actor.getThreadComments(arg0);
+            return from_candid_vec_n20(this._uploadFile, this._downloadFile, result);
         }
     }
-    async _caffeineStorageUpdateGatewayPrincipals(): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor._caffeineStorageUpdateGatewayPrincipals();
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor._caffeineStorageUpdateGatewayPrincipals();
-            return result;
-        }
-    }
-    async _initializeAccessControlWithSecret(arg0: string): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor._initializeAccessControlWithSecret(arg0);
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor._initializeAccessControlWithSecret(arg0);
-            return result;
-        }
-    }
-    async addProduct(arg0: Product): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.addProduct(await to_candid_Product_n8(this._uploadFile, this._downloadFile, arg0));
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.addProduct(await to_candid_Product_n8(this._uploadFile, this._downloadFile, arg0));
-            return result;
-        }
-    }
-    async addReview(arg0: string, arg1: Review): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.addReview(arg0, arg1);
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.addReview(arg0, arg1);
-            return result;
-        }
-    }
-    async addToCart(arg0: CartItem): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.addToCart(arg0);
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.addToCart(arg0);
-            return result;
-        }
-    }
-    async assignCallerUserRole(arg0: Principal, arg1: UserRole): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.assignCallerUserRole(arg0, to_candid_UserRole_n13(this._uploadFile, this._downloadFile, arg1));
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.assignCallerUserRole(arg0, to_candid_UserRole_n13(this._uploadFile, this._downloadFile, arg1));
-            return result;
-        }
-    }
-    async clearCart(): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.clearCart();
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.clearCart();
-            return result;
-        }
-    }
-    async createCheckoutSession(arg0: Array<ShoppingItem>, arg1: string, arg2: string): Promise<string> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.createCheckoutSession(arg0, arg1, arg2);
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.createCheckoutSession(arg0, arg1, arg2);
-            return result;
-        }
-    }
-    async deleteProduct(arg0: string): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.deleteProduct(arg0);
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.deleteProduct(arg0);
-            return result;
-        }
-    }
-    async filterByCategory(arg0: ProductCategory): Promise<Array<Product>> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.filterByCategory(to_candid_ProductCategory_n10(this._uploadFile, this._downloadFile, arg0));
-                return from_candid_vec_n15(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.filterByCategory(to_candid_ProductCategory_n10(this._uploadFile, this._downloadFile, arg0));
-            return from_candid_vec_n15(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async filterByPriceRange(arg0: bigint, arg1: bigint): Promise<Array<Product>> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.filterByPriceRange(arg0, arg1);
-                return from_candid_vec_n15(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.filterByPriceRange(arg0, arg1);
-            return from_candid_vec_n15(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async getCallerUserProfile(): Promise<UserProfile | null> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.getCallerUserProfile();
-                return from_candid_opt_n21(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.getCallerUserProfile();
-            return from_candid_opt_n21(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async getCallerUserRole(): Promise<UserRole> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.getCallerUserRole();
-                return from_candid_UserRole_n22(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.getCallerUserRole();
-            return from_candid_UserRole_n22(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async getCart(): Promise<Array<CartItem>> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.getCart();
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.getCart();
-            return result;
-        }
-    }
-    async getOrders(): Promise<Array<Order>> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.getOrders();
-                return from_candid_vec_n24(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.getOrders();
-            return from_candid_vec_n24(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async getProduct(arg0: string): Promise<Product | null> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.getProduct(arg0);
-                return from_candid_opt_n29(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.getProduct(arg0);
-            return from_candid_opt_n29(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async getReviews(arg0: string): Promise<Array<Review>> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.getReviews(arg0);
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.getReviews(arg0);
-            return result;
-        }
-    }
-    async getStripeSessionStatus(arg0: string): Promise<StripeSessionStatus> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.getStripeSessionStatus(arg0);
-                return from_candid_StripeSessionStatus_n30(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.getStripeSessionStatus(arg0);
-            return from_candid_StripeSessionStatus_n30(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async getUserProfile(arg0: Principal): Promise<UserProfile | null> {
+    async getUserProfile(arg0: UserId): Promise<UserProfilePublic | null> {
         if (this.processError) {
             try {
                 const result = await this.actor.getUserProfile(arg0);
-                return from_candid_opt_n21(this._uploadFile, this._downloadFile, result);
+                return from_candid_opt_n24(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getUserProfile(arg0);
-            return from_candid_opt_n21(this._uploadFile, this._downloadFile, result);
+            return from_candid_opt_n24(this._uploadFile, this._downloadFile, result);
         }
     }
-    async isCallerAdmin(): Promise<boolean> {
+    async joinCommunity(arg0: CommunityId): Promise<Result> {
         if (this.processError) {
             try {
-                const result = await this.actor.isCallerAdmin();
+                const result = await this.actor.joinCommunity(arg0);
+                return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.joinCommunity(arg0);
+            return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async leaveCommunity(arg0: CommunityId): Promise<Result> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.leaveCommunity(arg0);
+                return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.leaveCommunity(arg0);
+            return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async listAllThreads(): Promise<Array<Thread>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.listAllThreads();
+                return from_candid_vec_n14(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.listAllThreads();
+            return from_candid_vec_n14(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async listCommunities(): Promise<Array<Community>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.listCommunities();
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.isCallerAdmin();
+            const result = await this.actor.listCommunities();
             return result;
         }
     }
-    async isStripeConfigured(): Promise<boolean> {
+    async listThreadsByCommunity(arg0: CommunityId): Promise<Array<Thread>> {
         if (this.processError) {
             try {
-                const result = await this.actor.isStripeConfigured();
+                const result = await this.actor.listThreadsByCommunity(arg0);
+                return from_candid_vec_n14(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.listThreadsByCommunity(arg0);
+            return from_candid_vec_n14(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async searchCommunities(arg0: string): Promise<Array<Community>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.searchCommunities(arg0);
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.isStripeConfigured();
+            const result = await this.actor.searchCommunities(arg0);
             return result;
         }
     }
-    async listProducts(): Promise<Array<Product>> {
+    async setUsername(arg0: string): Promise<Result> {
         if (this.processError) {
             try {
-                const result = await this.actor.listProducts();
-                return from_candid_vec_n15(this._uploadFile, this._downloadFile, result);
+                const result = await this.actor.setUsername(arg0);
+                return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.listProducts();
-            return from_candid_vec_n15(this._uploadFile, this._downloadFile, result);
+            const result = await this.actor.setUsername(arg0);
+            return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
         }
     }
-    async placeOrder(arg0: bigint): Promise<string> {
+    async voteComment(arg0: CommentId, arg1: boolean): Promise<Result> {
         if (this.processError) {
             try {
-                const result = await this.actor.placeOrder(arg0);
-                return result;
+                const result = await this.actor.voteComment(arg0, arg1);
+                return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.placeOrder(arg0);
-            return result;
+            const result = await this.actor.voteComment(arg0, arg1);
+            return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
         }
     }
-    async removeFromCart(arg0: string): Promise<void> {
+    async voteThread(arg0: ThreadId, arg1: boolean): Promise<Result> {
         if (this.processError) {
             try {
-                const result = await this.actor.removeFromCart(arg0);
-                return result;
+                const result = await this.actor.voteThread(arg0, arg1);
+                return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.removeFromCart(arg0);
-            return result;
-        }
-    }
-    async saveCallerUserProfile(arg0: UserProfile): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.saveCallerUserProfile(arg0);
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.saveCallerUserProfile(arg0);
-            return result;
-        }
-    }
-    async searchProducts(arg0: string): Promise<Array<Product>> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.searchProducts(arg0);
-                return from_candid_vec_n15(this._uploadFile, this._downloadFile, result);
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.searchProducts(arg0);
-            return from_candid_vec_n15(this._uploadFile, this._downloadFile, result);
-        }
-    }
-    async setStripeConfiguration(arg0: StripeConfiguration): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.setStripeConfiguration(arg0);
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.setStripeConfiguration(arg0);
-            return result;
-        }
-    }
-    async transform(arg0: TransformationInput): Promise<TransformationOutput> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.transform(arg0);
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.transform(arg0);
-            return result;
-        }
-    }
-    async updateOrderStatus(arg0: string, arg1: OrderStatus): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.updateOrderStatus(arg0, to_candid_OrderStatus_n34(this._uploadFile, this._downloadFile, arg1));
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.updateOrderStatus(arg0, to_candid_OrderStatus_n34(this._uploadFile, this._downloadFile, arg1));
-            return result;
-        }
-    }
-    async updateProduct(arg0: Product): Promise<void> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.updateProduct(await to_candid_Product_n8(this._uploadFile, this._downloadFile, arg0));
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.updateProduct(await to_candid_Product_n8(this._uploadFile, this._downloadFile, arg0));
-            return result;
+            const result = await this.actor.voteThread(arg0, arg1);
+            return from_candid_Result_n11(this._uploadFile, this._downloadFile, result);
         }
     }
 }
-async function from_candid_ExternalBlob_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ExternalBlob): Promise<ExternalBlob> {
-    return await _downloadFile(value);
+function from_candid_Comment_n21(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Comment): Comment {
+    return from_candid_record_n22(_uploadFile, _downloadFile, value);
 }
-function from_candid_OrderStatus_n27(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _OrderStatus): OrderStatus {
-    return from_candid_variant_n28(_uploadFile, _downloadFile, value);
+function from_candid_PostType_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _PostType): PostType {
+    return from_candid_variant_n18(_uploadFile, _downloadFile, value);
 }
-function from_candid_Order_n25(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Order): Order {
-    return from_candid_record_n26(_uploadFile, _downloadFile, value);
+function from_candid_Result_1_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Result_1): Result_1 {
+    return from_candid_variant_n10(_uploadFile, _downloadFile, value);
 }
-function from_candid_ProductCategory_n18(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ProductCategory): ProductCategory {
-    return from_candid_variant_n19(_uploadFile, _downloadFile, value);
+function from_candid_Result_2_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Result_2): Result_2 {
+    return from_candid_variant_n5(_uploadFile, _downloadFile, value);
 }
-async function from_candid_Product_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Product): Promise<Product> {
-    return await from_candid_record_n17(_uploadFile, _downloadFile, value);
+function from_candid_Result_3_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Result_3): Result_3 {
+    return from_candid_variant_n3(_uploadFile, _downloadFile, value);
 }
-function from_candid_StripeSessionStatus_n30(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _StripeSessionStatus): StripeSessionStatus {
-    return from_candid_variant_n31(_uploadFile, _downloadFile, value);
+function from_candid_Result_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Result): Result {
+    return from_candid_variant_n12(_uploadFile, _downloadFile, value);
 }
-function from_candid_UserRole_n22(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRole): UserRole {
-    return from_candid_variant_n23(_uploadFile, _downloadFile, value);
+function from_candid_Thread_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Thread): Thread {
+    return from_candid_record_n16(_uploadFile, _downloadFile, value);
 }
-function from_candid__CaffeineStorageRefillResult_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: __CaffeineStorageRefillResult): _CaffeineStorageRefillResult {
-    return from_candid_record_n5(_uploadFile, _downloadFile, value);
-}
-function from_candid_opt_n21(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserProfile]): UserProfile | null {
+function from_candid_opt_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Community]): Community | null {
     return value.length === 0 ? null : value[0];
 }
-async function from_candid_opt_n29(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Product]): Promise<Product | null> {
-    return value.length === 0 ? null : await from_candid_Product_n16(_uploadFile, _downloadFile, value[0]);
-}
-function from_candid_opt_n33(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
+function from_candid_opt_n19(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
     return value.length === 0 ? null : value[0];
 }
-function from_candid_opt_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [boolean]): boolean | null {
+function from_candid_opt_n23(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_CommentId]): CommentId | null {
     return value.length === 0 ? null : value[0];
 }
-function from_candid_opt_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [bigint]): bigint | null {
+function from_candid_opt_n24(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserProfilePublic]): UserProfilePublic | null {
     return value.length === 0 ? null : value[0];
 }
-async function from_candid_record_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    id: string;
-    stockQuantity: bigint;
-    name: string;
-    description: string;
-    sizes: Array<string>;
-    category: _ProductCategory;
-    image: _ExternalBlob;
-    colors: Array<string>;
-    price: bigint;
-}): Promise<{
-    id: string;
-    stockQuantity: bigint;
-    name: string;
-    description: string;
-    sizes: Array<string>;
-    category: ProductCategory;
-    image: ExternalBlob;
-    colors: Array<string>;
-    price: bigint;
-}> {
-    return {
-        id: value.id,
-        stockQuantity: value.stockQuantity,
-        name: value.name,
-        description: value.description,
-        sizes: value.sizes,
-        category: from_candid_ProductCategory_n18(_uploadFile, _downloadFile, value.category),
-        image: await from_candid_ExternalBlob_n20(_uploadFile, _downloadFile, value.image),
-        colors: value.colors,
-        price: value.price
-    };
+function from_candid_opt_n25(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Thread]): Thread | null {
+    return value.length === 0 ? null : from_candid_Thread_n15(_uploadFile, _downloadFile, value[0]);
 }
-function from_candid_record_n26(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    id: string;
-    status: _OrderStatus;
-    total: bigint;
-    user: Principal;
-    timestamp: _Time;
-    items: Array<_CartItem>;
+function from_candid_record_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: _ThreadId;
+    upvotes: bigint;
+    postType: _PostType;
+    title: string;
+    deleted: boolean;
+    communityId: _CommunityId;
+    linkUrl: [] | [string];
+    createdAt: _Timestamp;
+    author: _UserId;
+    imageKey: [] | [string];
+    commentCount: bigint;
+    downvotes: bigint;
+    textContent: [] | [string];
 }): {
-    id: string;
-    status: OrderStatus;
-    total: bigint;
-    user: Principal;
-    timestamp: Time;
-    items: Array<CartItem>;
+    id: ThreadId;
+    upvotes: bigint;
+    postType: PostType;
+    title: string;
+    deleted: boolean;
+    communityId: CommunityId;
+    linkUrl?: string;
+    createdAt: Timestamp;
+    author: UserId;
+    imageKey?: string;
+    commentCount: bigint;
+    downvotes: bigint;
+    textContent?: string;
 } {
     return {
         id: value.id,
-        status: from_candid_OrderStatus_n27(_uploadFile, _downloadFile, value.status),
-        total: value.total,
-        user: value.user,
-        timestamp: value.timestamp,
-        items: value.items
+        upvotes: value.upvotes,
+        postType: from_candid_PostType_n17(_uploadFile, _downloadFile, value.postType),
+        title: value.title,
+        deleted: value.deleted,
+        communityId: value.communityId,
+        linkUrl: record_opt_to_undefined(from_candid_opt_n19(_uploadFile, _downloadFile, value.linkUrl)),
+        createdAt: value.createdAt,
+        author: value.author,
+        imageKey: record_opt_to_undefined(from_candid_opt_n19(_uploadFile, _downloadFile, value.imageKey)),
+        commentCount: value.commentCount,
+        downvotes: value.downvotes,
+        textContent: record_opt_to_undefined(from_candid_opt_n19(_uploadFile, _downloadFile, value.textContent))
     };
 }
-function from_candid_record_n32(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    userPrincipal: [] | [string];
-    response: string;
+function from_candid_record_n22(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: _CommentId;
+    upvotes: bigint;
+    deleted: boolean;
+    content: string;
+    parentCommentId: [] | [_CommentId];
+    createdAt: _Timestamp;
+    author: _UserId;
+    downvotes: bigint;
+    threadId: _ThreadId;
 }): {
-    userPrincipal?: string;
-    response: string;
+    id: CommentId;
+    upvotes: bigint;
+    deleted: boolean;
+    content: string;
+    parentCommentId?: CommentId;
+    createdAt: Timestamp;
+    author: UserId;
+    downvotes: bigint;
+    threadId: ThreadId;
 } {
-    return {
-        userPrincipal: record_opt_to_undefined(from_candid_opt_n33(_uploadFile, _downloadFile, value.userPrincipal)),
-        response: value.response
-    };
-}
-function from_candid_record_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    success: [] | [boolean];
-    topped_up_amount: [] | [bigint];
-}): {
-    success?: boolean;
-    topped_up_amount?: bigint;
-} {
-    return {
-        success: record_opt_to_undefined(from_candid_opt_n6(_uploadFile, _downloadFile, value.success)),
-        topped_up_amount: record_opt_to_undefined(from_candid_opt_n7(_uploadFile, _downloadFile, value.topped_up_amount))
-    };
-}
-function from_candid_variant_n19(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    accessories: null;
-} | {
-    kids: null;
-} | {
-    mens: null;
-} | {
-    womens: null;
-}): ProductCategory {
-    return "accessories" in value ? ProductCategory.accessories : "kids" in value ? ProductCategory.kids : "mens" in value ? ProductCategory.mens : "womens" in value ? ProductCategory.womens : value;
-}
-function from_candid_variant_n23(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    admin: null;
-} | {
-    user: null;
-} | {
-    guest: null;
-}): UserRole {
-    return "admin" in value ? UserRole.admin : "user" in value ? UserRole.user : "guest" in value ? UserRole.guest : value;
-}
-function from_candid_variant_n28(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    shipped: null;
-} | {
-    cancelled: null;
-} | {
-    pending: null;
-} | {
-    delivered: null;
-} | {
-    processing: null;
-}): OrderStatus {
-    return "shipped" in value ? OrderStatus.shipped : "cancelled" in value ? OrderStatus.cancelled : "pending" in value ? OrderStatus.pending : "delivered" in value ? OrderStatus.delivered : "processing" in value ? OrderStatus.processing : value;
-}
-function from_candid_variant_n31(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    completed: {
-        userPrincipal: [] | [string];
-        response: string;
-    };
-} | {
-    failed: {
-        error: string;
-    };
-}): {
-    __kind__: "completed";
-    completed: {
-        userPrincipal?: string;
-        response: string;
-    };
-} | {
-    __kind__: "failed";
-    failed: {
-        error: string;
-    };
-} {
-    return "completed" in value ? {
-        __kind__: "completed",
-        completed: from_candid_record_n32(_uploadFile, _downloadFile, value.completed)
-    } : "failed" in value ? {
-        __kind__: "failed",
-        failed: value.failed
-    } : value;
-}
-async function from_candid_vec_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Product>): Promise<Array<Product>> {
-    return await Promise.all(value.map(async (x)=>await from_candid_Product_n16(_uploadFile, _downloadFile, x)));
-}
-function from_candid_vec_n24(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Order>): Array<Order> {
-    return value.map((x)=>from_candid_Order_n25(_uploadFile, _downloadFile, x));
-}
-async function to_candid_ExternalBlob_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ExternalBlob): Promise<_ExternalBlob> {
-    return await _uploadFile(value);
-}
-function to_candid_OrderStatus_n34(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: OrderStatus): _OrderStatus {
-    return to_candid_variant_n35(_uploadFile, _downloadFile, value);
-}
-function to_candid_ProductCategory_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ProductCategory): _ProductCategory {
-    return to_candid_variant_n11(_uploadFile, _downloadFile, value);
-}
-async function to_candid_Product_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Product): Promise<_Product> {
-    return await to_candid_record_n9(_uploadFile, _downloadFile, value);
-}
-function to_candid_UserRole_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): _UserRole {
-    return to_candid_variant_n14(_uploadFile, _downloadFile, value);
-}
-function to_candid__CaffeineStorageRefillInformation_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _CaffeineStorageRefillInformation): __CaffeineStorageRefillInformation {
-    return to_candid_record_n3(_uploadFile, _downloadFile, value);
-}
-function to_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _CaffeineStorageRefillInformation | null): [] | [__CaffeineStorageRefillInformation] {
-    return value === null ? candid_none() : candid_some(to_candid__CaffeineStorageRefillInformation_n2(_uploadFile, _downloadFile, value));
-}
-function to_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    proposed_top_up_amount?: bigint;
-}): {
-    proposed_top_up_amount: [] | [bigint];
-} {
-    return {
-        proposed_top_up_amount: value.proposed_top_up_amount ? candid_some(value.proposed_top_up_amount) : candid_none()
-    };
-}
-async function to_candid_record_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    id: string;
-    stockQuantity: bigint;
-    name: string;
-    description: string;
-    sizes: Array<string>;
-    category: ProductCategory;
-    image: ExternalBlob;
-    colors: Array<string>;
-    price: bigint;
-}): Promise<{
-    id: string;
-    stockQuantity: bigint;
-    name: string;
-    description: string;
-    sizes: Array<string>;
-    category: _ProductCategory;
-    image: _ExternalBlob;
-    colors: Array<string>;
-    price: bigint;
-}> {
     return {
         id: value.id,
-        stockQuantity: value.stockQuantity,
-        name: value.name,
-        description: value.description,
-        sizes: value.sizes,
-        category: to_candid_ProductCategory_n10(_uploadFile, _downloadFile, value.category),
-        image: await to_candid_ExternalBlob_n12(_uploadFile, _downloadFile, value.image),
-        colors: value.colors,
-        price: value.price
+        upvotes: value.upvotes,
+        deleted: value.deleted,
+        content: value.content,
+        parentCommentId: record_opt_to_undefined(from_candid_opt_n23(_uploadFile, _downloadFile, value.parentCommentId)),
+        createdAt: value.createdAt,
+        author: value.author,
+        downvotes: value.downvotes,
+        threadId: value.threadId
     };
 }
-function to_candid_variant_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ProductCategory): {
-    accessories: null;
+function from_candid_variant_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    ok: _ThreadId;
 } | {
-    kids: null;
+    err: string;
+}): {
+    __kind__: "ok";
+    ok: ThreadId;
 } | {
-    mens: null;
-} | {
-    womens: null;
+    __kind__: "err";
+    err: string;
 } {
-    return value == ProductCategory.accessories ? {
-        accessories: null
-    } : value == ProductCategory.kids ? {
-        kids: null
-    } : value == ProductCategory.mens ? {
-        mens: null
-    } : value == ProductCategory.womens ? {
-        womens: null
+    return "ok" in value ? {
+        __kind__: "ok",
+        ok: value.ok
+    } : "err" in value ? {
+        __kind__: "err",
+        err: value.err
     } : value;
 }
-function to_candid_variant_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): {
-    admin: null;
+function from_candid_variant_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    ok: null;
 } | {
-    user: null;
+    err: string;
+}): {
+    __kind__: "ok";
+    ok: null;
 } | {
-    guest: null;
+    __kind__: "err";
+    err: string;
 } {
-    return value == UserRole.admin ? {
-        admin: null
-    } : value == UserRole.user ? {
-        user: null
-    } : value == UserRole.guest ? {
-        guest: null
+    return "ok" in value ? {
+        __kind__: "ok",
+        ok: value.ok
+    } : "err" in value ? {
+        __kind__: "err",
+        err: value.err
     } : value;
 }
-function to_candid_variant_n35(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: OrderStatus): {
-    shipped: null;
+function from_candid_variant_n18(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    link: null;
 } | {
-    cancelled: null;
+    text: null;
 } | {
-    pending: null;
+    image: null;
+}): PostType {
+    return "link" in value ? PostType.link : "text" in value ? PostType.text : "image" in value ? PostType.image : value;
+}
+function from_candid_variant_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    ok: _CommentId;
 } | {
-    delivered: null;
+    err: string;
+}): {
+    __kind__: "ok";
+    ok: CommentId;
 } | {
-    processing: null;
+    __kind__: "err";
+    err: string;
 } {
-    return value == OrderStatus.shipped ? {
-        shipped: null
-    } : value == OrderStatus.cancelled ? {
-        cancelled: null
-    } : value == OrderStatus.pending ? {
-        pending: null
-    } : value == OrderStatus.delivered ? {
-        delivered: null
-    } : value == OrderStatus.processing ? {
-        processing: null
+    return "ok" in value ? {
+        __kind__: "ok",
+        ok: value.ok
+    } : "err" in value ? {
+        __kind__: "err",
+        err: value.err
+    } : value;
+}
+function from_candid_variant_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    ok: _CommunityId;
+} | {
+    err: string;
+}): {
+    __kind__: "ok";
+    ok: CommunityId;
+} | {
+    __kind__: "err";
+    err: string;
+} {
+    return "ok" in value ? {
+        __kind__: "ok",
+        ok: value.ok
+    } : "err" in value ? {
+        __kind__: "err",
+        err: value.err
+    } : value;
+}
+function from_candid_vec_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Thread>): Array<Thread> {
+    return value.map((x)=>from_candid_Thread_n15(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Comment>): Array<Comment> {
+    return value.map((x)=>from_candid_Comment_n21(_uploadFile, _downloadFile, x));
+}
+function to_candid_PostType_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: PostType): _PostType {
+    return to_candid_variant_n7(_uploadFile, _downloadFile, value);
+}
+function to_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: CommentId | null): [] | [_CommentId] {
+    return value === null ? candid_none() : candid_some(value);
+}
+function to_candid_opt_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: string | null): [] | [string] {
+    return value === null ? candid_none() : candid_some(value);
+}
+function to_candid_variant_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: PostType): {
+    link: null;
+} | {
+    text: null;
+} | {
+    image: null;
+} {
+    return value == PostType.link ? {
+        link: null
+    } : value == PostType.text ? {
+        text: null
+    } : value == PostType.image ? {
+        image: null
     } : value;
 }
 export interface CreateActorOptions {

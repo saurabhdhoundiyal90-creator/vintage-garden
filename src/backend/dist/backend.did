@@ -1,0 +1,105 @@
+type UserProfilePublic = 
+ record {
+   commentKarma: int;
+   joinedAt: Timestamp;
+   postKarma: int;
+   userId: UserId;
+   username: text;
+ };
+type UserId = principal;
+type Timestamp = int;
+type ThreadId = nat;
+type Thread = 
+ record {
+   author: UserId;
+   commentCount: nat;
+   communityId: CommunityId;
+   createdAt: Timestamp;
+   deleted: bool;
+   downvotes: nat;
+   id: ThreadId;
+   imageKey: opt text;
+   linkUrl: opt text;
+   postType: PostType;
+   textContent: opt text;
+   title: text;
+   upvotes: nat;
+ };
+type Result_3 = 
+ variant {
+   err: text;
+   ok: CommentId;
+ };
+type Result_2 = 
+ variant {
+   err: text;
+   ok: CommunityId;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: ThreadId;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type PostType = 
+ variant {
+   image;
+   link;
+   "text";
+ };
+type CommunityId = nat;
+type Community = 
+ record {
+   createdAt: Timestamp;
+   creator: UserId;
+   description: text;
+   id: CommunityId;
+   members: vec UserId;
+   moderators: vec UserId;
+   name: text;
+ };
+type CommentId = nat;
+type Comment = 
+ record {
+   author: UserId;
+   content: text;
+   createdAt: Timestamp;
+   deleted: bool;
+   downvotes: nat;
+   id: CommentId;
+   parentCommentId: opt CommentId;
+   threadId: ThreadId;
+   upvotes: nat;
+ };
+service : {
+  createComment: (threadId: ThreadId, parentCommentId: opt CommentId,
+   content: text) -> (Result_3);
+  createCommunity: (name: text, description: text) -> (Result_2);
+  createThread: (communityId: CommunityId, title: text, postType: PostType,
+   textContent: opt text, linkUrl: opt text, imageKey: opt text) ->
+   (Result_1);
+  deleteComment: (id: CommentId) -> (Result);
+  deleteThread: (id: ThreadId) -> (Result);
+  getCommunity: (id: CommunityId) -> (opt Community) query;
+  getHomeThreads: () -> (vec Thread) query;
+  getMyComments: () -> (vec Comment) query;
+  getMyCommunities: () -> (vec Community) query;
+  getMyProfile: () -> (opt UserProfilePublic) query;
+  getMyThreads: () -> (vec Thread) query;
+  getThread: (id: ThreadId) -> (opt Thread) query;
+  getThreadComments: (threadId: ThreadId) -> (vec Comment) query;
+  getUserProfile: (userId: UserId) -> (opt UserProfilePublic) query;
+  joinCommunity: (id: CommunityId) -> (Result);
+  leaveCommunity: (id: CommunityId) -> (Result);
+  listAllThreads: () -> (vec Thread) query;
+  listCommunities: () -> (vec Community) query;
+  listThreadsByCommunity: (communityId: CommunityId) -> (vec Thread) query;
+  searchCommunities: (searchTerm: text) -> (vec Community) query;
+  setUsername: (username: text) -> (Result);
+  voteComment: (commentId: CommentId, isUpvote: bool) -> (Result);
+  voteThread: (threadId: ThreadId, isUpvote: bool) -> (Result);
+}

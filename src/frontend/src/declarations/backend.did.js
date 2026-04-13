@@ -8,366 +8,219 @@
 
 import { IDL } from '@icp-sdk/core/candid';
 
-export const _CaffeineStorageCreateCertificateResult = IDL.Record({
-  'method' : IDL.Text,
-  'blob_hash' : IDL.Text,
+export const ThreadId = IDL.Nat;
+export const CommentId = IDL.Nat;
+export const Result_3 = IDL.Variant({ 'ok' : CommentId, 'err' : IDL.Text });
+export const CommunityId = IDL.Nat;
+export const Result_2 = IDL.Variant({ 'ok' : CommunityId, 'err' : IDL.Text });
+export const PostType = IDL.Variant({
+  'link' : IDL.Null,
+  'text' : IDL.Null,
+  'image' : IDL.Null,
 });
-export const _CaffeineStorageRefillInformation = IDL.Record({
-  'proposed_top_up_amount' : IDL.Opt(IDL.Nat),
-});
-export const _CaffeineStorageRefillResult = IDL.Record({
-  'success' : IDL.Opt(IDL.Bool),
-  'topped_up_amount' : IDL.Opt(IDL.Nat),
-});
-export const ProductCategory = IDL.Variant({
-  'accessories' : IDL.Null,
-  'kids' : IDL.Null,
-  'mens' : IDL.Null,
-  'womens' : IDL.Null,
-});
-export const ExternalBlob = IDL.Vec(IDL.Nat8);
-export const Product = IDL.Record({
-  'id' : IDL.Text,
-  'stockQuantity' : IDL.Nat,
+export const Result_1 = IDL.Variant({ 'ok' : ThreadId, 'err' : IDL.Text });
+export const Result = IDL.Variant({ 'ok' : IDL.Null, 'err' : IDL.Text });
+export const UserId = IDL.Principal;
+export const Timestamp = IDL.Int;
+export const Community = IDL.Record({
+  'id' : CommunityId,
+  'creator' : UserId,
+  'members' : IDL.Vec(UserId),
   'name' : IDL.Text,
+  'createdAt' : Timestamp,
   'description' : IDL.Text,
-  'sizes' : IDL.Vec(IDL.Text),
-  'category' : ProductCategory,
-  'image' : ExternalBlob,
-  'colors' : IDL.Vec(IDL.Text),
-  'price' : IDL.Nat,
+  'moderators' : IDL.Vec(UserId),
 });
-export const Review = IDL.Record({
-  'user' : IDL.Principal,
-  'productId' : IDL.Text,
-  'comment' : IDL.Text,
-  'rating' : IDL.Nat,
+export const Thread = IDL.Record({
+  'id' : ThreadId,
+  'upvotes' : IDL.Nat,
+  'postType' : PostType,
+  'title' : IDL.Text,
+  'deleted' : IDL.Bool,
+  'communityId' : CommunityId,
+  'linkUrl' : IDL.Opt(IDL.Text),
+  'createdAt' : Timestamp,
+  'author' : UserId,
+  'imageKey' : IDL.Opt(IDL.Text),
+  'commentCount' : IDL.Nat,
+  'downvotes' : IDL.Nat,
+  'textContent' : IDL.Opt(IDL.Text),
 });
-export const CartItem = IDL.Record({
-  'color' : IDL.Text,
-  'size' : IDL.Text,
-  'productId' : IDL.Text,
-  'quantity' : IDL.Nat,
+export const Comment = IDL.Record({
+  'id' : CommentId,
+  'upvotes' : IDL.Nat,
+  'deleted' : IDL.Bool,
+  'content' : IDL.Text,
+  'parentCommentId' : IDL.Opt(CommentId),
+  'createdAt' : Timestamp,
+  'author' : UserId,
+  'downvotes' : IDL.Nat,
+  'threadId' : ThreadId,
 });
-export const UserRole = IDL.Variant({
-  'admin' : IDL.Null,
-  'user' : IDL.Null,
-  'guest' : IDL.Null,
-});
-export const ShoppingItem = IDL.Record({
-  'productName' : IDL.Text,
-  'currency' : IDL.Text,
-  'quantity' : IDL.Nat,
-  'priceInCents' : IDL.Nat,
-  'productDescription' : IDL.Text,
-});
-export const UserProfile = IDL.Record({
-  'name' : IDL.Text,
-  'shippingAddress' : IDL.Text,
-});
-export const OrderStatus = IDL.Variant({
-  'shipped' : IDL.Null,
-  'cancelled' : IDL.Null,
-  'pending' : IDL.Null,
-  'delivered' : IDL.Null,
-  'processing' : IDL.Null,
-});
-export const Time = IDL.Int;
-export const Order = IDL.Record({
-  'id' : IDL.Text,
-  'status' : OrderStatus,
-  'total' : IDL.Nat,
-  'user' : IDL.Principal,
-  'timestamp' : Time,
-  'items' : IDL.Vec(CartItem),
-});
-export const StripeSessionStatus = IDL.Variant({
-  'completed' : IDL.Record({
-    'userPrincipal' : IDL.Opt(IDL.Text),
-    'response' : IDL.Text,
-  }),
-  'failed' : IDL.Record({ 'error' : IDL.Text }),
-});
-export const StripeConfiguration = IDL.Record({
-  'allowedCountries' : IDL.Vec(IDL.Text),
-  'secretKey' : IDL.Text,
-});
-export const http_header = IDL.Record({
-  'value' : IDL.Text,
-  'name' : IDL.Text,
-});
-export const http_request_result = IDL.Record({
-  'status' : IDL.Nat,
-  'body' : IDL.Vec(IDL.Nat8),
-  'headers' : IDL.Vec(http_header),
-});
-export const TransformationInput = IDL.Record({
-  'context' : IDL.Vec(IDL.Nat8),
-  'response' : http_request_result,
-});
-export const TransformationOutput = IDL.Record({
-  'status' : IDL.Nat,
-  'body' : IDL.Vec(IDL.Nat8),
-  'headers' : IDL.Vec(http_header),
+export const UserProfilePublic = IDL.Record({
+  'username' : IDL.Text,
+  'commentKarma' : IDL.Int,
+  'userId' : UserId,
+  'joinedAt' : Timestamp,
+  'postKarma' : IDL.Int,
 });
 
 export const idlService = IDL.Service({
-  '_caffeineStorageBlobIsLive' : IDL.Func(
-      [IDL.Vec(IDL.Nat8)],
-      [IDL.Bool],
-      ['query'],
-    ),
-  '_caffeineStorageBlobsToDelete' : IDL.Func(
-      [],
-      [IDL.Vec(IDL.Vec(IDL.Nat8))],
-      ['query'],
-    ),
-  '_caffeineStorageConfirmBlobDeletion' : IDL.Func(
-      [IDL.Vec(IDL.Vec(IDL.Nat8))],
-      [],
+  'createComment' : IDL.Func(
+      [ThreadId, IDL.Opt(CommentId), IDL.Text],
+      [Result_3],
       [],
     ),
-  '_caffeineStorageCreateCertificate' : IDL.Func(
-      [IDL.Text],
-      [_CaffeineStorageCreateCertificateResult],
+  'createCommunity' : IDL.Func([IDL.Text, IDL.Text], [Result_2], []),
+  'createThread' : IDL.Func(
+      [
+        CommunityId,
+        IDL.Text,
+        PostType,
+        IDL.Opt(IDL.Text),
+        IDL.Opt(IDL.Text),
+        IDL.Opt(IDL.Text),
+      ],
+      [Result_1],
       [],
     ),
-  '_caffeineStorageRefillCashier' : IDL.Func(
-      [IDL.Opt(_CaffeineStorageRefillInformation)],
-      [_CaffeineStorageRefillResult],
-      [],
-    ),
-  '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
-  '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
-  'addProduct' : IDL.Func([Product], [], []),
-  'addReview' : IDL.Func([IDL.Text, Review], [], []),
-  'addToCart' : IDL.Func([CartItem], [], []),
-  'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
-  'clearCart' : IDL.Func([], [], []),
-  'createCheckoutSession' : IDL.Func(
-      [IDL.Vec(ShoppingItem), IDL.Text, IDL.Text],
-      [IDL.Text],
-      [],
-    ),
-  'deleteProduct' : IDL.Func([IDL.Text], [], []),
-  'filterByCategory' : IDL.Func(
-      [ProductCategory],
-      [IDL.Vec(Product)],
-      ['query'],
-    ),
-  'filterByPriceRange' : IDL.Func(
-      [IDL.Nat, IDL.Nat],
-      [IDL.Vec(Product)],
-      ['query'],
-    ),
-  'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
-  'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
-  'getCart' : IDL.Func([], [IDL.Vec(CartItem)], ['query']),
-  'getOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
-  'getProduct' : IDL.Func([IDL.Text], [IDL.Opt(Product)], ['query']),
-  'getReviews' : IDL.Func([IDL.Text], [IDL.Vec(Review)], ['query']),
-  'getStripeSessionStatus' : IDL.Func([IDL.Text], [StripeSessionStatus], []),
+  'deleteComment' : IDL.Func([CommentId], [Result], []),
+  'deleteThread' : IDL.Func([ThreadId], [Result], []),
+  'getCommunity' : IDL.Func([CommunityId], [IDL.Opt(Community)], ['query']),
+  'getHomeThreads' : IDL.Func([], [IDL.Vec(Thread)], ['query']),
+  'getMyComments' : IDL.Func([], [IDL.Vec(Comment)], ['query']),
+  'getMyCommunities' : IDL.Func([], [IDL.Vec(Community)], ['query']),
+  'getMyProfile' : IDL.Func([], [IDL.Opt(UserProfilePublic)], ['query']),
+  'getMyThreads' : IDL.Func([], [IDL.Vec(Thread)], ['query']),
+  'getThread' : IDL.Func([ThreadId], [IDL.Opt(Thread)], ['query']),
+  'getThreadComments' : IDL.Func([ThreadId], [IDL.Vec(Comment)], ['query']),
   'getUserProfile' : IDL.Func(
-      [IDL.Principal],
-      [IDL.Opt(UserProfile)],
+      [UserId],
+      [IDL.Opt(UserProfilePublic)],
       ['query'],
     ),
-  'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
-  'isStripeConfigured' : IDL.Func([], [IDL.Bool], ['query']),
-  'listProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
-  'placeOrder' : IDL.Func([IDL.Nat], [IDL.Text], []),
-  'removeFromCart' : IDL.Func([IDL.Text], [], []),
-  'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
-  'searchProducts' : IDL.Func([IDL.Text], [IDL.Vec(Product)], ['query']),
-  'setStripeConfiguration' : IDL.Func([StripeConfiguration], [], []),
-  'transform' : IDL.Func(
-      [TransformationInput],
-      [TransformationOutput],
+  'joinCommunity' : IDL.Func([CommunityId], [Result], []),
+  'leaveCommunity' : IDL.Func([CommunityId], [Result], []),
+  'listAllThreads' : IDL.Func([], [IDL.Vec(Thread)], ['query']),
+  'listCommunities' : IDL.Func([], [IDL.Vec(Community)], ['query']),
+  'listThreadsByCommunity' : IDL.Func(
+      [CommunityId],
+      [IDL.Vec(Thread)],
       ['query'],
     ),
-  'updateOrderStatus' : IDL.Func([IDL.Text, OrderStatus], [], []),
-  'updateProduct' : IDL.Func([Product], [], []),
+  'searchCommunities' : IDL.Func([IDL.Text], [IDL.Vec(Community)], ['query']),
+  'setUsername' : IDL.Func([IDL.Text], [Result], []),
+  'voteComment' : IDL.Func([CommentId, IDL.Bool], [Result], []),
+  'voteThread' : IDL.Func([ThreadId, IDL.Bool], [Result], []),
 });
 
 export const idlInitArgs = [];
 
 export const idlFactory = ({ IDL }) => {
-  const _CaffeineStorageCreateCertificateResult = IDL.Record({
-    'method' : IDL.Text,
-    'blob_hash' : IDL.Text,
+  const ThreadId = IDL.Nat;
+  const CommentId = IDL.Nat;
+  const Result_3 = IDL.Variant({ 'ok' : CommentId, 'err' : IDL.Text });
+  const CommunityId = IDL.Nat;
+  const Result_2 = IDL.Variant({ 'ok' : CommunityId, 'err' : IDL.Text });
+  const PostType = IDL.Variant({
+    'link' : IDL.Null,
+    'text' : IDL.Null,
+    'image' : IDL.Null,
   });
-  const _CaffeineStorageRefillInformation = IDL.Record({
-    'proposed_top_up_amount' : IDL.Opt(IDL.Nat),
-  });
-  const _CaffeineStorageRefillResult = IDL.Record({
-    'success' : IDL.Opt(IDL.Bool),
-    'topped_up_amount' : IDL.Opt(IDL.Nat),
-  });
-  const ProductCategory = IDL.Variant({
-    'accessories' : IDL.Null,
-    'kids' : IDL.Null,
-    'mens' : IDL.Null,
-    'womens' : IDL.Null,
-  });
-  const ExternalBlob = IDL.Vec(IDL.Nat8);
-  const Product = IDL.Record({
-    'id' : IDL.Text,
-    'stockQuantity' : IDL.Nat,
+  const Result_1 = IDL.Variant({ 'ok' : ThreadId, 'err' : IDL.Text });
+  const Result = IDL.Variant({ 'ok' : IDL.Null, 'err' : IDL.Text });
+  const UserId = IDL.Principal;
+  const Timestamp = IDL.Int;
+  const Community = IDL.Record({
+    'id' : CommunityId,
+    'creator' : UserId,
+    'members' : IDL.Vec(UserId),
     'name' : IDL.Text,
+    'createdAt' : Timestamp,
     'description' : IDL.Text,
-    'sizes' : IDL.Vec(IDL.Text),
-    'category' : ProductCategory,
-    'image' : ExternalBlob,
-    'colors' : IDL.Vec(IDL.Text),
-    'price' : IDL.Nat,
+    'moderators' : IDL.Vec(UserId),
   });
-  const Review = IDL.Record({
-    'user' : IDL.Principal,
-    'productId' : IDL.Text,
-    'comment' : IDL.Text,
-    'rating' : IDL.Nat,
+  const Thread = IDL.Record({
+    'id' : ThreadId,
+    'upvotes' : IDL.Nat,
+    'postType' : PostType,
+    'title' : IDL.Text,
+    'deleted' : IDL.Bool,
+    'communityId' : CommunityId,
+    'linkUrl' : IDL.Opt(IDL.Text),
+    'createdAt' : Timestamp,
+    'author' : UserId,
+    'imageKey' : IDL.Opt(IDL.Text),
+    'commentCount' : IDL.Nat,
+    'downvotes' : IDL.Nat,
+    'textContent' : IDL.Opt(IDL.Text),
   });
-  const CartItem = IDL.Record({
-    'color' : IDL.Text,
-    'size' : IDL.Text,
-    'productId' : IDL.Text,
-    'quantity' : IDL.Nat,
+  const Comment = IDL.Record({
+    'id' : CommentId,
+    'upvotes' : IDL.Nat,
+    'deleted' : IDL.Bool,
+    'content' : IDL.Text,
+    'parentCommentId' : IDL.Opt(CommentId),
+    'createdAt' : Timestamp,
+    'author' : UserId,
+    'downvotes' : IDL.Nat,
+    'threadId' : ThreadId,
   });
-  const UserRole = IDL.Variant({
-    'admin' : IDL.Null,
-    'user' : IDL.Null,
-    'guest' : IDL.Null,
-  });
-  const ShoppingItem = IDL.Record({
-    'productName' : IDL.Text,
-    'currency' : IDL.Text,
-    'quantity' : IDL.Nat,
-    'priceInCents' : IDL.Nat,
-    'productDescription' : IDL.Text,
-  });
-  const UserProfile = IDL.Record({
-    'name' : IDL.Text,
-    'shippingAddress' : IDL.Text,
-  });
-  const OrderStatus = IDL.Variant({
-    'shipped' : IDL.Null,
-    'cancelled' : IDL.Null,
-    'pending' : IDL.Null,
-    'delivered' : IDL.Null,
-    'processing' : IDL.Null,
-  });
-  const Time = IDL.Int;
-  const Order = IDL.Record({
-    'id' : IDL.Text,
-    'status' : OrderStatus,
-    'total' : IDL.Nat,
-    'user' : IDL.Principal,
-    'timestamp' : Time,
-    'items' : IDL.Vec(CartItem),
-  });
-  const StripeSessionStatus = IDL.Variant({
-    'completed' : IDL.Record({
-      'userPrincipal' : IDL.Opt(IDL.Text),
-      'response' : IDL.Text,
-    }),
-    'failed' : IDL.Record({ 'error' : IDL.Text }),
-  });
-  const StripeConfiguration = IDL.Record({
-    'allowedCountries' : IDL.Vec(IDL.Text),
-    'secretKey' : IDL.Text,
-  });
-  const http_header = IDL.Record({ 'value' : IDL.Text, 'name' : IDL.Text });
-  const http_request_result = IDL.Record({
-    'status' : IDL.Nat,
-    'body' : IDL.Vec(IDL.Nat8),
-    'headers' : IDL.Vec(http_header),
-  });
-  const TransformationInput = IDL.Record({
-    'context' : IDL.Vec(IDL.Nat8),
-    'response' : http_request_result,
-  });
-  const TransformationOutput = IDL.Record({
-    'status' : IDL.Nat,
-    'body' : IDL.Vec(IDL.Nat8),
-    'headers' : IDL.Vec(http_header),
+  const UserProfilePublic = IDL.Record({
+    'username' : IDL.Text,
+    'commentKarma' : IDL.Int,
+    'userId' : UserId,
+    'joinedAt' : Timestamp,
+    'postKarma' : IDL.Int,
   });
   
   return IDL.Service({
-    '_caffeineStorageBlobIsLive' : IDL.Func(
-        [IDL.Vec(IDL.Nat8)],
-        [IDL.Bool],
-        ['query'],
-      ),
-    '_caffeineStorageBlobsToDelete' : IDL.Func(
-        [],
-        [IDL.Vec(IDL.Vec(IDL.Nat8))],
-        ['query'],
-      ),
-    '_caffeineStorageConfirmBlobDeletion' : IDL.Func(
-        [IDL.Vec(IDL.Vec(IDL.Nat8))],
-        [],
+    'createComment' : IDL.Func(
+        [ThreadId, IDL.Opt(CommentId), IDL.Text],
+        [Result_3],
         [],
       ),
-    '_caffeineStorageCreateCertificate' : IDL.Func(
-        [IDL.Text],
-        [_CaffeineStorageCreateCertificateResult],
+    'createCommunity' : IDL.Func([IDL.Text, IDL.Text], [Result_2], []),
+    'createThread' : IDL.Func(
+        [
+          CommunityId,
+          IDL.Text,
+          PostType,
+          IDL.Opt(IDL.Text),
+          IDL.Opt(IDL.Text),
+          IDL.Opt(IDL.Text),
+        ],
+        [Result_1],
         [],
       ),
-    '_caffeineStorageRefillCashier' : IDL.Func(
-        [IDL.Opt(_CaffeineStorageRefillInformation)],
-        [_CaffeineStorageRefillResult],
-        [],
-      ),
-    '_caffeineStorageUpdateGatewayPrincipals' : IDL.Func([], [], []),
-    '_initializeAccessControlWithSecret' : IDL.Func([IDL.Text], [], []),
-    'addProduct' : IDL.Func([Product], [], []),
-    'addReview' : IDL.Func([IDL.Text, Review], [], []),
-    'addToCart' : IDL.Func([CartItem], [], []),
-    'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
-    'clearCart' : IDL.Func([], [], []),
-    'createCheckoutSession' : IDL.Func(
-        [IDL.Vec(ShoppingItem), IDL.Text, IDL.Text],
-        [IDL.Text],
-        [],
-      ),
-    'deleteProduct' : IDL.Func([IDL.Text], [], []),
-    'filterByCategory' : IDL.Func(
-        [ProductCategory],
-        [IDL.Vec(Product)],
-        ['query'],
-      ),
-    'filterByPriceRange' : IDL.Func(
-        [IDL.Nat, IDL.Nat],
-        [IDL.Vec(Product)],
-        ['query'],
-      ),
-    'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
-    'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
-    'getCart' : IDL.Func([], [IDL.Vec(CartItem)], ['query']),
-    'getOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
-    'getProduct' : IDL.Func([IDL.Text], [IDL.Opt(Product)], ['query']),
-    'getReviews' : IDL.Func([IDL.Text], [IDL.Vec(Review)], ['query']),
-    'getStripeSessionStatus' : IDL.Func([IDL.Text], [StripeSessionStatus], []),
+    'deleteComment' : IDL.Func([CommentId], [Result], []),
+    'deleteThread' : IDL.Func([ThreadId], [Result], []),
+    'getCommunity' : IDL.Func([CommunityId], [IDL.Opt(Community)], ['query']),
+    'getHomeThreads' : IDL.Func([], [IDL.Vec(Thread)], ['query']),
+    'getMyComments' : IDL.Func([], [IDL.Vec(Comment)], ['query']),
+    'getMyCommunities' : IDL.Func([], [IDL.Vec(Community)], ['query']),
+    'getMyProfile' : IDL.Func([], [IDL.Opt(UserProfilePublic)], ['query']),
+    'getMyThreads' : IDL.Func([], [IDL.Vec(Thread)], ['query']),
+    'getThread' : IDL.Func([ThreadId], [IDL.Opt(Thread)], ['query']),
+    'getThreadComments' : IDL.Func([ThreadId], [IDL.Vec(Comment)], ['query']),
     'getUserProfile' : IDL.Func(
-        [IDL.Principal],
-        [IDL.Opt(UserProfile)],
+        [UserId],
+        [IDL.Opt(UserProfilePublic)],
         ['query'],
       ),
-    'isCallerAdmin' : IDL.Func([], [IDL.Bool], ['query']),
-    'isStripeConfigured' : IDL.Func([], [IDL.Bool], ['query']),
-    'listProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
-    'placeOrder' : IDL.Func([IDL.Nat], [IDL.Text], []),
-    'removeFromCart' : IDL.Func([IDL.Text], [], []),
-    'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
-    'searchProducts' : IDL.Func([IDL.Text], [IDL.Vec(Product)], ['query']),
-    'setStripeConfiguration' : IDL.Func([StripeConfiguration], [], []),
-    'transform' : IDL.Func(
-        [TransformationInput],
-        [TransformationOutput],
+    'joinCommunity' : IDL.Func([CommunityId], [Result], []),
+    'leaveCommunity' : IDL.Func([CommunityId], [Result], []),
+    'listAllThreads' : IDL.Func([], [IDL.Vec(Thread)], ['query']),
+    'listCommunities' : IDL.Func([], [IDL.Vec(Community)], ['query']),
+    'listThreadsByCommunity' : IDL.Func(
+        [CommunityId],
+        [IDL.Vec(Thread)],
         ['query'],
       ),
-    'updateOrderStatus' : IDL.Func([IDL.Text, OrderStatus], [], []),
-    'updateProduct' : IDL.Func([Product], [], []),
+    'searchCommunities' : IDL.Func([IDL.Text], [IDL.Vec(Community)], ['query']),
+    'setUsername' : IDL.Func([IDL.Text], [Result], []),
+    'voteComment' : IDL.Func([CommentId, IDL.Bool], [Result], []),
+    'voteThread' : IDL.Func([ThreadId, IDL.Bool], [Result], []),
   });
 };
 

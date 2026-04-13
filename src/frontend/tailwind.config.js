@@ -16,8 +16,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        serif: ['Playfair Display', 'Georgia', 'serif'],
-        sans: ['DM Sans', 'General Sans', 'system-ui', 'sans-serif'],
+        serif: ['General Sans', 'system-ui', 'sans-serif'],
+        sans: ['General Sans', 'system-ui', 'sans-serif'],
+        mono: ['Geist Mono', 'monospace'],
       },
       colors: {
         border: "oklch(var(--border))",
@@ -78,8 +79,8 @@ export default {
       },
       boxShadow: {
         xs: "0 1px 2px 0 rgba(0,0,0,0.05)",
-        botanical: "0 8px 32px -4px oklch(0.22 0.04 55 / 0.12), 0 2px 8px -2px oklch(0.22 0.04 55 / 0.08)",
-        card: "0 2px 12px oklch(0.22 0.04 55 / 0.07)",
+        reddit: "0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24)",
+        "reddit-elevated": "0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23)",
       },
       keyframes: {
         "accordion-down": {
@@ -90,15 +91,27 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "fade-up": {
-          from: { opacity: "0", transform: "translateY(20px)" },
-          to: { opacity: "1", transform: "translateY(0)" },
+        "fade-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" }
+        },
+        "slide-in-up": {
+          from: { 
+            opacity: "0",
+            transform: "translateY(4px)"
+          },
+          to: {
+            opacity: "1",
+            transform: "translateY(0)"
+          }
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-up": "fade-up 0.6s ease-out forwards",
+        "fade-in": "fade-in 0.3s ease-out forwards",
+        "slide-in-up": "slide-in-up 0.3s ease-out forwards",
       },
     },
   },

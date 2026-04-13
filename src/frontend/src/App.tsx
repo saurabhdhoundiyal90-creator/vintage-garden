@@ -6,40 +6,33 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import CartDrawer from "./components/CartDrawer";
-import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
-import PromoBanner from "./components/PromoBanner";
-import { CartProvider } from "./context/CartContext";
-import { RecentlyViewedProvider } from "./context/RecentlyViewedContext";
-import { WishlistProvider } from "./context/WishlistContext";
-import AccountPage from "./pages/AccountPage";
-import AdminPage from "./pages/AdminPage";
-import CheckoutSuccessPage from "./pages/CheckoutSuccessPage";
+import Sidebar from "./components/Sidebar";
+import { AuthProvider } from "./context/AuthContext";
+
+// Lazy page imports (direct imports for simplicity — small app)
+import CommunitiesPage from "./pages/CommunitiesPage";
+import CommunityPage from "./pages/CommunityPage";
 import HomePage from "./pages/HomePage";
-import ProductDetailPage from "./pages/ProductDetailPage";
-import ProductsPage from "./pages/ProductsPage";
-import SalePage from "./pages/SalePage";
-import WishlistPage from "./pages/WishlistPage";
+import PostDetailPage from "./pages/PostDetailPage";
+import SettingsPage from "./pages/SettingsPage";
+import SubmitPage from "./pages/SubmitPage";
+import UserProfilePage from "./pages/UserProfilePage";
 
 const rootRoute = createRootRoute({
   component: () => (
-    <CartProvider>
-      <WishlistProvider>
-        <RecentlyViewedProvider>
-          <div className="min-h-screen flex flex-col bg-background">
-            <PromoBanner />
-            <Navbar />
-            <CartDrawer />
-            <main className="flex-1">
-              <Outlet />
-            </main>
-            <Footer />
-          </div>
-          <Toaster position="top-right" />
-        </RecentlyViewedProvider>
-      </WishlistProvider>
-    </CartProvider>
+    <AuthProvider>
+      <div className="min-h-screen bg-background text-foreground">
+        <Navbar />
+        <div className="max-w-6xl mx-auto px-4 py-4 flex gap-6">
+          <main className="flex-1 min-w-0">
+            <Outlet />
+          </main>
+          <Sidebar />
+        </div>
+      </div>
+      <Toaster position="top-right" />
+    </AuthProvider>
   ),
 });
 
@@ -48,51 +41,54 @@ const indexRoute = createRoute({
   path: "/",
   component: HomePage,
 });
-const productsRoute = createRoute({
+
+const communitiesRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/products",
-  component: ProductsPage,
+  path: "/communities",
+  component: CommunitiesPage,
+  validateSearch: (search: Record<string, unknown>) => ({
+    q: typeof search.q === "string" ? search.q : undefined,
+  }),
 });
-const productDetailRoute = createRoute({
+
+const communityRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/products/$productId",
-  component: ProductDetailPage,
+  path: "/r/$communityName",
+  component: CommunityPage,
 });
-const accountRoute = createRoute({
+
+const postDetailRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/account",
-  component: AccountPage,
+  path: "/r/$communityName/post/$postId",
+  component: PostDetailPage,
 });
-const adminRoute = createRoute({
+
+const submitRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/admin",
-  component: AdminPage,
+  path: "/submit",
+  component: SubmitPage,
 });
-const checkoutSuccessRoute = createRoute({
+
+const userProfileRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/checkout/success",
-  component: CheckoutSuccessPage,
+  path: "/u/$username",
+  component: UserProfilePage,
 });
-const wishlistRoute = createRoute({
+
+const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/wishlist",
-  component: WishlistPage,
-});
-const saleRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/sale",
-  component: SalePage,
+  path: "/settings",
+  component: SettingsPage,
 });
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
-  productsRoute,
-  productDetailRoute,
-  accountRoute,
-  adminRoute,
-  checkoutSuccessRoute,
-  wishlistRoute,
-  saleRoute,
+  communitiesRoute,
+  communityRoute,
+  postDetailRoute,
+  submitRoute,
+  userProfileRoute,
+  settingsRoute,
 ]);
 
 const router = createRouter({ routeTree });
