@@ -42,7 +42,7 @@ export default function Navbar() {
             </span>
           </div>
           <span className="font-bold text-foreground text-base tracking-tight hidden sm:block">
-            NexaThread
+            Vintage Garden
           </span>
         </Link>
 

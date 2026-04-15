@@ -199,8 +199,8 @@ export default function SettingsPage() {
             <div className="flex items-start gap-2 p-2.5 rounded bg-muted/20 border border-border">
               <AlertTriangle className="w-3.5 h-3.5 text-muted-foreground mt-0.5 flex-shrink-0" />
               <p className="text-xs text-muted-foreground">
-                Your username is public and visible to all users on NexaThread.
-                Choose carefully — changes are reflected immediately.
+                Your username is public and visible to all users on Vintage
+                Garden. Choose carefully — changes are reflected immediately.
               </p>
             </div>
 

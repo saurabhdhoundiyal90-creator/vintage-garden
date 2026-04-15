@@ -145,7 +145,7 @@ function CommunitySidebar({
           About r/{community.name}
         </h3>
         <p className="text-sm text-foreground leading-relaxed">
-          {community.description || "A community on NexaThread."}
+          {community.description || "A community on Vintage Garden."}
         </p>
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Users className="w-4 h-4 text-primary flex-shrink-0" />

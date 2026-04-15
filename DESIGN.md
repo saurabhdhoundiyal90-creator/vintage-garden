@@ -1,4 +1,4 @@
-# NexaThread Design System
+# Vintage Garden Design System
 
 ## Purpose & Context
 Community-driven content platform. Dark mode native Reddit-inspired interface for discussing posts, voting, and nested comments with minimal visual distraction. Focus on content hierarchy and voting mechanics.

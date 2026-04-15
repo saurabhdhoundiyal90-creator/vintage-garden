@@ -157,7 +157,7 @@ export default function UserProfilePage() {
             ) : (
               <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <CalendarDays className="w-3.5 h-3.5" />
-                <span>NexaThread member</span>
+                <span>Vintage Garden member</span>
               </div>
             )}
 

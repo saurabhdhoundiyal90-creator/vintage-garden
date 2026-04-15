@@ -1,15 +1,15 @@
-// NexaThread — Reddit-style community platform
+// Vintage Garden — Reddit-style community platform
 // Composition root: wires state and includes all domain mixins
 import Map "mo:core/Map";
 import Common "types/common";
 import Types "types/reddit";
-import Migration "migration";
+
 import CommunityMixin "mixins/community-api";
 import ThreadMixin "mixins/thread-api";
 import CommentMixin "mixins/comment-api";
 import ProfileMixin "mixins/profile-api";
 
-(with migration = Migration.run)
+
 actor {
   // ── Stable state ────────────────────────────────────────────────────────────
   let communities = Map.empty<Common.CommunityId, Types.Community>();

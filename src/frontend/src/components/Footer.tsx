@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-border bg-card py-4 mt-auto">
       <div className="max-w-5xl mx-auto px-4 flex items-center justify-between text-xs text-muted-foreground">
-        <span className="font-semibold text-foreground">NexaThread</span>
+        <span className="font-semibold text-foreground">Vintage Garden</span>
         <span>
           © {year}. Built with love using{" "}
           <a

@@ -231,7 +231,7 @@ export default function CommunitiesPage() {
             <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">
               {isSearching
                 ? "Try a different search term, or create a new community around this topic."
-                : "Be the first one to build a community on NexaThread."}
+                : "Be the first one to build a community on Vintage Garden."}
             </p>
             {isLoggedIn && (
               <Button

@@ -47,8 +47,8 @@ const mockCommunities = [
 const mockThreads = [
   {
     id: BigInt(1),
-    title: "Finally launching NexaThread – a community platform built for minimalists",
-    textContent: "After months of work, we're thrilled to share NexaThread with the community. It's fast, clean, and built on the Internet Computer.",
+    title: "Finally launching Vintage Garden – a community platform built for minimalists",
+    textContent: "After months of work, we're thrilled to share Vintage Garden with the community. It's fast, clean, and built on the Internet Computer.",
     postType: PostType.text,
     communityId: BigInt(1),
     author: mockPrincipal,
